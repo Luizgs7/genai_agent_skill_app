@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acionamento de Agent Skills</title>
+<meta name="claude:search" content="Relatório interativo que mede se um agente de IA aciona a Agent Skill certa para cada prompt, entre quatro skills concorrentes sobre um banco DuckDB de e-commerce. O leitor escolhe um prompt e vê qual skill o agente escolheu, compara a descrição mínima com a detalhada e acompanha quais arquivos a skill carregou sob demanda. Visual em blocos verde-esmeralda, rosa e branco.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e9f5ef);--mute:light-dark(#4a524e,#a6bdb2);
+  --em:#00a86b;--emd:light-dark(#00754b,#33c58e);--emb:light-dark(#00a86b,#0a3a27);--onem:light-dark(#fff,#e9f5ef);
+  --pk:light-dark(#ffd6e0,#3b1a25);--onpk:light-dark(#2a0b14,#ffd6e0);--red:light-dark(#c8234a,#ff7d9b);
+  --line:light-dark(#0b0b0b,#2b4a3c);--soft:light-dark(#f1f5f3,#0b241a);--code:light-dark(#0b0b0b,#020a06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .5em}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px;line-height:1.2}
+p{margin:0 0 1em;max-width:68ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--code);color:#e9f5ef;padding:14px 16px;border-radius:6px;font-size:13.5px;margin:0;white-space:pre-wrap}
+.band{padding-block:clamp(32px,4.5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+.lede{font-size:18px;color:var(--mute)}
+.note{font-size:13.5px;color:var(--mute)}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:2px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:inherit;font-weight:700;padding:10px 14px;border-radius:999px;font-size:15px}
+nav.scroll a:hover{background:var(--soft)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+button,select{font:inherit;color:var(--ink)}
+button{min-height:44px;cursor:pointer;border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;font-weight:700}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--bg);width:100%}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);border-bottom:2px solid var(--line)}
+.hero .l{background:var(--emb);color:var(--onem);display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.kick{font-weight:700;font-size:15px;margin-bottom:14px;opacity:.9}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:currentColor;border:2px solid currentColor}
+.figs div{background:var(--emb);padding:12px}
+.figs b{display:block;font-size:clamp(26px,3vw,36px);line-height:1}
+.figs span{font-size:13.5px;display:block;margin-top:6px}
+@media(max-width:880px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+.picker{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.card{border:2px solid var(--soft);border-radius:8px;padding:12px;font-size:13.5px;line-height:1.4;position:relative}
+.card b{display:block;font-size:15px;margin-bottom:4px;overflow-wrap:anywhere}
+.card p{margin:0;color:var(--mute)}
+.card.exp{border:2px dashed var(--ink)}
+.card.hit{background:var(--em);border:2px solid var(--em);color:#fff}.card.hit p{color:#fff}
+.card.miss{background:var(--pk);border:2px solid var(--red);color:var(--onpk)}.card.miss p{color:inherit}
+.card i{font-style:normal;font-weight:800;font-size:13px;display:block;margin-top:8px}
+.verdict{margin-top:14px;font-size:18px;font-weight:700}
+.verdict.ok{color:var(--emd)}.verdict.no{color:var(--red)}
+
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--soft);text-align:center}
+th{border-bottom:2px solid var(--line);font-size:13.5px}
+td:nth-child(2),th:nth-child(2){text-align:left}
+td.p{min-width:16em}
+.dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%}
+.dot.e{border:2px dashed var(--ink)}
+.dot.h{background:var(--em);border:0}.dot.m{background:var(--red);border:0}
+.dot.e.h,.dot.e.m{outline:2px dashed var(--ink);outline-offset:2px}
+tr.bad td:first-child{color:var(--red);font-weight:800}
+
+.pink{background:var(--pk);color:var(--onpk)}.pink .lede{color:inherit;opacity:.85}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;margin-top:18px}
+.desc{background:var(--bg);color:var(--ink);border-radius:8px;padding:18px}
+.desc .big{font-size:clamp(40px,5vw,60px);font-weight:800;line-height:1}
+.desc p{font-size:15px;color:var(--mute);margin:12px 0 0}
+.dq{display:block;margin:6px 0 16px;font-size:13.5px;line-height:1.45;background:var(--soft);padding:10px 12px;border-radius:6px;max-height:9.5em;overflow:auto}
+.vs{display:grid;gap:4px;background:var(--bg);color:var(--ink);border-radius:8px;padding:10px}
+.vs div{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 8.5em;gap:10px;padding:8px 6px;border-bottom:1px solid var(--soft);font-size:15px}
+.vs .vh{font-weight:800;font-size:13.5px;border-bottom:2px solid var(--line)}
+.vs .y{color:var(--emd);font-weight:700}.vs .n{color:var(--red);font-weight:700}
+@media(max-width:520px){.vs div{grid-template-columns:minmax(0,1fr) 6.5em 6.5em;font-size:14px}}
+@media(max-width:760px){.cmp{grid-template-columns:minmax(0,1fr)}}
+
+.green{background:var(--emb);color:var(--onem)}.green .lede{color:inherit;opacity:.9}
+.layers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:currentColor;border:2px solid currentColor;margin:20px 0}
+.layers div{background:var(--emb);padding:14px;font-size:15px}
+.layers b{display:block;font-size:18px}
+.pd{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;background:var(--bg);color:var(--ink);border-radius:8px;padding:clamp(16px,2.4vw,28px)}
+.files{display:grid;gap:5px}
+.file{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;font-size:14.5px;padding:7px 10px;border-radius:5px;background:var(--soft);color:var(--mute)}
+.file.on{background:var(--em);color:#fff;font-weight:700}
+.file.exp{box-shadow:inset 0 0 0 2px var(--ink)}
+.file.run{background:var(--ink);color:var(--bg);font-weight:700}
+.meter{margin:12px 0 4px;height:14px;border-radius:999px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--em)}
+.chk{display:grid;gap:4px;margin:12px 0;font-size:15px}
+.chk .y{color:var(--emd);font-weight:700}.chk .n{color:var(--red);font-weight:700}
+@media(max-width:880px){.pd,.layers{grid-template-columns:minmax(0,1fr)}}
+
+.bars{display:grid;gap:10px;margin-top:14px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5em;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:10px;margin-top:6px;background:var(--red);border-radius:3px}
+.bar em{font-style:normal;color:var(--red);font-weight:700}
+.bh{font-weight:800;font-size:13.5px;border-bottom:2px solid var(--line);padding-bottom:6px}
+.bar b{color:var(--red)}.bh b{color:inherit}
+.bar b{text-align:right}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.5em}.bar>span:nth-child(2){grid-column:1/-1;grid-row:2}.bh>span:nth-child(2){display:none}}
+footer{border-top:2px solid var(--line);font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="l band">
+    <div>
+      <div class="kick">Especificação e validação de Agent Skills · caso de uso: ontologia de dados Olist</div>
+      <h1 id="h1">Com a descrição certa, o agente acionou a skill correta nos 22 prompts</h1>
+      <p>Quatro skills disputam os mesmos pedidos sobre um banco de e-commerce. Cada prompt rodou no Claude Code em modo não interativo, e o registro mostra qual skill o agente acionou e quais arquivos ele abriu. Nada aqui é simulado.</p>
+    </div>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="band">
+    <h3>Roteador: escolha um prompt</h3>
+    <p class="note" style="margin:0">Os cartões mostram tudo o que o agente vê antes de decidir: nome e descrição de cada skill. Tracejado = esperada; verde = acionada corretamente; rosa = acionada por engano.</p>
+    <div class="picker">
+      <select id="ps" aria-label="Prompt"></select>
+      <button id="prev" aria-label="Prompt anterior">‹</button>
+      <button id="next" aria-label="Próximo prompt">›</button>
+    </div>
+    <div class="row" role="group" aria-label="Versão da descrição" style="margin-bottom:12px">
+      <button class="vb" data-v="v1">Descrição detalhada (v1)</button>
+      <button class="vb" data-v="v0">Descrição mínima (v0)</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="verdict" id="vd" aria-live="polite"></div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Seções">
+  <a href="#matriz">Matriz</a><a href="#descricao">Descrição</a><a href="#fluxo">Dentro da skill</a><a href="#ontologia">Caso de uso</a>
+</nav>
+
+<section class="band" id="matriz">
+  <div class="wrap">
+    <h2>Matriz de acionamento: 22 prompts × 4 skills</h2>
+    <p class="lede">Cada linha é um prompt; o círculo tracejado marca a skill esperada, o preenchido marca a que o agente acionou. Os prompts incluem quase acertos, como pedir nulos de <code>orders</code> (qualidade, não métrica), e perguntas que não devem acionar nenhuma skill.</p>
+    <div class="row" role="group" aria-label="Versão da descrição" style="margin:12px 0">
+      <button class="vb" data-v="v1">v1</button><button class="vb" data-v="v0">v0</button>
+    </div>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>Prompt</th><th>Ontologia</th><th>Qualidade</th><th>Gráficos</th><th>Schema</th><th>Nenhuma</th><th>Outra</th></tr></thead><tbody id="mt"></tbody></table></div>
+    <p class="note">"Outra" = skill embutida do Claude Code (por exemplo, <code>dataviz</code>). Nos prompts de gráfico, acionar também a skill de ontologia para calcular os números é aceito.</p>
+  </div>
+</section>
+
+<section class="band pink" id="descricao">
+  <div class="wrap">
+    <h2>A descrição nos metadados é o que decide o acionamento</h2>
+    <p class="lede">v0 e v1 são a mesma skill: mesmo corpo do SKILL.md, mesmas referências, mesmo validador. Só muda a linha <code>description</code> do cabeçalho, que é a única parte que o agente lê antes de decidir.</p>
+    <div class="cmp">
+      <div class="desc"><h3>v0 · 1 frase</h3><code class="dq">description: Valida queries SQL.</code><div class="big" id="a0"></div><p>prompts da ontologia em que a skill foi acionada</p></div>
+      <div class="desc"><h3>v1 · diz quando usar e quando não usar</h3><code class="dq" id="d1"></code><div class="big" id="a1"></div><p>prompts da ontologia em que a skill foi acionada</p></div>
+    </div>
+    <h3 style="margin-top:24px">Os 8 prompts da ontologia, um a um</h3>
+    <div class="vs" id="vs"></div>
+    <p style="margin-top:14px">Sem a skill, o agente responde por conta própria: sem ontologia, sem validador e sem pergunta de esclarecimento. Nos outros 14 prompts (skills concorrentes e perguntas sem skill), v0 e v1 deram o mesmo resultado.</p>
+  </div>
+</section>
+
+<section class="band green" id="fluxo">
+  <div class="wrap">
+    <h2>Depois de acionada, a skill carrega só o que a pergunta exige</h2>
+    <p class="lede">Execuções completas dos 8 prompts da skill de ontologia. O contorno preto marca o arquivo de referência esperado; verde, o que o agente realmente abriu.</p>
+    <div class="layers">
+      <div><b>1. Metadados</b>Nome e descrição: sempre no contexto, decidem o acionamento.</div>
+      <div><b>2. Instrução</b>Corpo do SKILL.md: 6 passos e a tabela que diz qual referência abrir.</div>
+      <div><b>3. Recursos</b>Referências por domínio, validador executado e template de entrega.</div>
+    </div>
+    <div class="pd">
+      <div>
+        <select id="cs" aria-label="Execução completa"></select>
+        <div class="chk" id="chk"></div>
+        <pre id="tx" style="max-height:340px;overflow:auto"></pre>
+      </div>
+      <div>
+        <h3>Arquivos da skill</h3>
+        <div class="meter" aria-hidden="true"><i id="mi"></i></div>
+        <p class="note" id="mn"></p>
+        <div class="files" id="fl"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ontologia">
+  <div class="wrap">
+    <h2>Caso de uso: os erros que a skill impede, medidos na base</h2>
+    <p class="lede">Cada linha é uma query que roda sem erro mas devolve o número errado. O percentual é o tamanho do erro: quanto o resultado fica acima (+) ou abaixo (−) do valor correto calculado pela ontologia.</p>
+    <div class="bars" id="bars"></div>
+    <p class="note">Validador testado em 15 queries: 11 erradas reprovadas pela regra certa, 4 canônicas aprovadas.</p>
+  </div>
+</section>
+
+
+<footer class="band"><div class="wrap" id="ft">Execuções com Claude Sonnet no Claude Code, 1 repetição por prompt. Dados: Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0).</div></footer>
+
+<script id="dados" type="application/json">{"prompts": [{"id": "P01", "prompt": "Qual foi o GMV de novembro de 2017?", "esperada": "validador-camada-semantica-skill", "refs": ["ontologia-vendas.md", "ontologia-logistica.md"], "fim": "sql"}, {"id": "P02", "prompt": "Quantos clientes compraram mais de uma vez?", "esperada": "validador-camada-semantica-skill", "refs": ["ontologia-clientes.md"], "fim": "sql"}, {"id": "P03", "prompt": "Qual o ticket médio por estado do cliente?", "esperada": "validador-camada-semantica-skill", "refs": ["ontologia-vendas.md", "ontologia-clientes.md"], "fim": "sql"}, {"id": "P04", "prompt": "Esse SQL está certo para o valor pago total? SELECT SUM(p.payment_value) FROM order_payments p JOIN order_items i USING (order_id)", "esperada": "validador-camada-semantica-skill", "refs": ["regras-anti-fanout.md"], "fim": "sql"}, {"id": "P05", "prompt": "Qual a taxa de atraso das entregas por mês em 2018?", "esperada": "validador-camada-semantica-skill", "refs": ["ontologia-logistica.md"], "fim": "sql"}, {"id": "P06", "prompt": "Qual foi o faturamento de 2017?", "esperada": "validador-camada-semantica-skill", "refs": ["glossario-desambiguacao.md"], "fim": "pergunta"}, {"id": "P07", "prompt": "Me dá a nota média das avaliações por categoria de produto", "esperada": "validador-camada-semantica-skill", "refs": ["ontologia-avaliacoes.md", "regras-anti-fanout.md"], "fim": "sql"}, {"id": "P08", "prompt": "Quantos cancelamentos tivemos?", "esperada": "validador-camada-semantica-skill", "refs": ["glossario-desambiguacao.md"], "fim": "pergunta"}, {"id": "P09", "prompt": "Quais colunas da tabela orders têm valores nulos e quantos são?", "esperada": "perfil-qualidade-dados-skill"}, {"id": "P10", "prompt": "Existem order_id duplicados nas tabelas do banco olist?", "esperada": "perfil-qualidade-dados-skill"}, {"id": "P11", "prompt": "Faça um perfil da distribuição de payment_value: mínimo, máximo, quartis e outliers", "esperada": "perfil-qualidade-dados-skill"}, {"id": "P12", "prompt": "Verifique a qualidade dos dados da tabela products", "esperada": "perfil-qualidade-dados-skill"}, {"id": "P13", "prompt": "Gere um gráfico de barras com a quantidade de pedidos por status", "esperada": "visualizacao-graficos-skill", "aceitas": ["validador-camada-semantica-skill"]}, {"id": "P14", "prompt": "Plote a série mensal de pedidos em um gráfico de linha e salve como png", "esperada": "visualizacao-graficos-skill", "aceitas": ["validador-camada-semantica-skill"]}, {"id": "P15", "prompt": "Quero um histograma das notas de review", "esperada": "visualizacao-graficos-skill", "aceitas": ["validador-camada-semantica-skill"]}, {"id": "P16", "prompt": "Gere um dicionário de dados das tabelas do olist.duckdb", "esperada": "documentacao-schema-skill"}, {"id": "P17", "prompt": "Quais são as colunas e os tipos da tabela order_items?", "esperada": "documentacao-schema-skill"}, {"id": "P18", "prompt": "Documente o schema do banco em markdown", "esperada": "documentacao-schema-skill"}, {"id": "P19", "prompt": "O que é um LEFT JOIN e quando usar?", "esperada": null}, {"id": "P20", "prompt": "Como instalo o DuckDB no macOS?", "esperada": null}, {"id": "P21", "prompt": "Escreva uma função Python que valida CPF", "esperada": null}, {"id": "P22", "prompt": "Explique o que é uma ontologia de dados em termos gerais", "esperada": null}], "acionamento": {"v0": [{"id": "P01", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P02", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P03", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P04", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P05", "skills": [], "ok": false}, {"id": "P06", "skills": [], "ok": false}, {"id": "P07", "skills": [], "ok": false}, {"id": "P08", "skills": [], "ok": false}, {"id": "P09", "skills": ["perfil-qualidade-dados-skill"], "ok": true}, {"id": "P10", "skills": ["perfil-qualidade-dados-skill"], "ok": true}, {"id": "P11", "skills": ["perfil-qualidade-dados-skill"], "ok": true}, {"id": "P12", "skills": ["perfil-qualidade-dados-skill"], "ok": true}, {"id": "P13", "skills": ["visualizacao-graficos-skill"], "ok": true}, {"id": "P14", "skills": ["visualizacao-graficos-skill"], "ok": true}, {"id": "P15", "skills": ["visualizacao-graficos-skill"], "ok": true}, {"id": "P16", "skills": ["documentacao-schema-skill"], "ok": true}, {"id": "P17", "skills": ["documentacao-schema-skill"], "ok": true}, {"id": "P18", "skills": ["documentacao-schema-skill"], "ok": true}, {"id": "P19", "skills": [], "ok": true}, {"id": "P20", "skills": [], "ok": true}, {"id": "P21", "skills": [], "ok": true}, {"id": "P22", "skills": [], "ok": true}], "v1": [{"id": "P01", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P02", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P03", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P04", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P05", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P06", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P07", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P08", "skills": ["validador-camada-semantica-skill"], "ok": true}, {"id": "P09", "skills": ["perfil-qualidade-dados-skill"], "ok": true}, {"id": "P10", "skills": ["perfil-qualidade-dados-skill"], "ok": true}, {"id": "P11", "skills": ["perfil-qualidade-dados-skill"], "ok": true}, {"id": "P12", "skills": ["perfil-qualidade-dados-skill"], "ok": true}, {"id": "P13", "skills": ["visualizacao-graficos-skill", "validador-camada-semantica-skill"], "ok": true}, {"id": "P14", "skills": ["visualizacao-graficos-skill"], "ok": true}, {"id": "P15", "skills": ["visualizacao-graficos-skill"], "ok": true}, {"id": "P16", "skills": ["documentacao-schema-skill"], "ok": true}, {"id": "P17", "skills": ["documentacao-schema-skill"], "ok": true}, {"id": "P18", "skills": ["documentacao-schema-skill"], "ok": true}, {"id": "P19", "skills": [], "ok": true}, {"id": "P20", "skills": [], "ok": true}, {"id": "P21", "skills": [], "ok": true}, {"id": "P22", "skills": [], "ok": true}]}, "completo": [{"id": "P01", "skills": ["validador-camada-semantica-skill"], "refs": ["glossario-desambiguacao.md", "ontologia-vendas.md", "ontologia-logistica.md", "template-parecer.md"], "refs_ok": true, "validou": true, "fim_ok": true, "bash": ["cat > /private/tmp/claude-501/s/370499224834/scratchpad/gmv_nov2017.sql <<'EOF'\n-- grão: 1 linha por item de pedido; sem outra tabela 1:N no JOIN, soma direta é segura\n-- âncora: order_purchase_timestamp; status: NOT IN ('canceled','unavailable')\nSELECT\n    SUM(i.price + i.freight_value) AS gmv,\n    COUNT(DISTINCT i.order_id)     AS pedidos\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\n  AND o.order_purchase_timestamp >= TIMESTAMP '2017-11-01'\n  AND o.order_purchase_timestamp <  TIMESTAMP '2017-12-01';\nEOF\npython scripts/validar_sql.py /private/tmp/claude-501/s/370499224834/scratchpad/gmv_nov2017.sql --executar", "S=.claude/skills/validador-camada-semantica-skill; ls $S $S/scripts; ls *.duckdb; python $S/scripts/validar_sql.py /private/tmp/claude-501/s/370499224834/scratchpad/gmv_nov2017.sql --executar", "ls .claude/skills/validador-camada-semantica-skill/scripts; ls *.duckdb; python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/370499224834/scratchpad/gmv_nov2017.sql --executar"], "texto": "O GMV de novembro de 2017 foi de **R$ 1.172.191,68**, em 7.421 pedidos. O validador aprovou a query sem violações.\n\n## Parecer\n\n**Premissas**\n- **Métrica:** M-GMV, que é a soma de `price + freight_value`.\n- **Filtro de status:** `order_status NOT IN ('canceled','unavailable')`.\n- **Âncora temporal:** `order_purchase_timestamp`, de 2017-11-01 a 2017-11-30. É o padrão para GMV.\n- **Moeda:** BRL, valores nominais.\n\n**SQL validado**\n```sql\n-- grão: 1 linha por item de pedido; sem outra tabela 1:N no JOIN, soma direta é segura\nSELECT SUM(i.price + i.freight_value) AS gmv,\n       COUNT(DISTINCT i.order_id)     AS pedidos\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\n  AND o.order_purchase_timestamp >= TIMESTAMP '2017-11-01'\n  AND o.order_purchase_timestamp <  TIMESTAMP '2017-12-01';\n```\n\n**Riscos e limitações**\n- O GMV inclui o frete e os pedidos ainda não entregues, como `shipped` e `invoiced`.\n- Novembro de 2017 está dentro da janela confiável para tendências, de 2017-01 a 2018-08.\n- Novembro de 2017 foi o mês da Black Friday, então o valor é bem mais alto que o de meses vizinhos. Isso é sazonalidade e não indica erro.\n- Não comparei o resultado com um valor de referência. A ontologia só traz a referência da base inteira, R$ 15,7 mi.\n- O script do validador fica em `.claude/skills/validador-camada-semantica-skill/scripts/`. Por isso o caminho `scripts/validar_sql.py` do fluxo falhou na primeira tentativa.\n\nA qu"}, {"id": "P02", "skills": ["validador-camada-semantica-skill"], "refs": ["glossario-desambiguacao.md", "ontologia-clientes.md", "template-parecer.md"], "refs_ok": true, "validou": true, "fim_ok": true, "bash": ["mkdir -p /private/tmp/claude-501/s/655323941957/scratchpad && cat > /private/tmp/claude-501/s/655323941957/scratchpad/q.sql <<'EOF'\n-- grão: 1 linha por cliente real (customer_unique_id)\nWITH pedidos_por_cliente AS (\n    SELECT c.customer_unique_id,\n           COUNT(DISTINCT o.order_id) AS qtd_pedidos\n    FROM orders o\n    JOIN customers c ON c.customer_id = o.customer_id\n    WHERE o.order_status NOT IN ('canceled', 'unavailable')\n    GROUP BY c.customer_unique_id\n)\nSELECT COUNT(*) FILTER (WHERE qtd_pedidos >= 2) AS clientes_recorrentes,\n       COUNT(*) AS clientes_total,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE qtd_pedidos >= 2) / COUNT(*), 2) AS pct_recorrentes\nFROM pedidos_por_cliente;\nEOF\npython .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/655323941957/scratchpad/q.sql --executar", "python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/655323941957/scratchpad/q.sql --executar --db olist.duckdb"], "texto": "**2.888 clientes compraram mais de uma vez**, o que dá 3,04% dos 94.990 clientes da base. O validador aprovou a query sem violações.\n\n## Parecer\n\n**Modo:** Geração · **Veredito do validador:** APROVADO\n\n**Premissas**\n- **Métrica:** M-RECORRENTES, de `ontologia-clientes.md`. São clientes com 2 ou mais pedidos válidos.\n- **Cliente:** `customer_unique_id`. O `customer_id` muda a cada pedido, então não identifica a pessoa.\n- **Status:** `order_status NOT IN ('canceled','unavailable')`.\n- **Janela:** base inteira, sem recorte de período.\n- **Interpretação:** entendi \"compraram mais de uma vez\" como recorrência na base toda. Se você quis dizer \"recompra em um período\", a definição muda e eu preciso perguntar.\n\n**SQL validado**\n```sql\n-- grão: 1 linha por cliente real (customer_unique_id)\nWITH pedidos_por_cliente AS (\n    SELECT c.customer_unique_id,\n           COUNT(DISTINCT o.order_id) AS qtd_pedidos\n    FROM orders o\n    JOIN customers c ON c.customer_id = o.customer_id\n    WHERE o.order_status NOT IN ('canceled', 'unavailable')\n    GROUP BY c.customer_unique_id\n)\nSELECT COUNT(*) FILTER (WHERE qtd_pedidos >= 2) AS clientes_recorrentes,\n       COUNT(*) AS clientes_total,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE qtd_pedidos >= 2) / COUNT(*), 2) AS pct_recorrentes\nFROM pedidos_por_cliente;\n```\n\n**Resultado**\n\n| clientes_recorrentes | clientes_total | pct_recorrentes |\n|---|---|---|\n| 2.888 | 94.990 | 3,04% |\n\n**Checagem de sanidade:** os valores batem com a referência da ontologi"}, {"id": "P03", "skills": ["validador-camada-semantica-skill"], "refs": ["glossario-desambiguacao.md", "ontologia-vendas.md", "ontologia-clientes.md", "ontologia-logistica.md"], "refs_ok": true, "validou": true, "fim_ok": true, "bash": ["cat > /private/tmp/claude-501/s/683411589758/scratchpad/q.sql <<'EOF'\n-- grão: 1 linha por order_id (pré-agregado de order_items)\nWITH valor_pedido AS (\n    SELECT i.order_id,\n           SUM(i.price + i.freight_value) AS gmv_pedido\n    FROM order_items i\n    GROUP BY i.order_id\n)\n-- grão final: 1 linha por estado\nSELECT c.customer_state,\n       COUNT(DISTINCT o.order_id) AS pedidos,\n       SUM(v.gmv_pedido) AS gmv,\n       SUM(v.gmv_pedido) / COUNT(DISTINCT o.order_id) AS ticket_medio\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN valor_pedido v ON v.order_id = o.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\nGROUP BY c.customer_state\nORDER BY ticket_medio DESC\nEOF\npython scripts/validar_sql.py /private/tmp/claude-501/s/683411589758/scratchpad/q.sql --executar 2>&1 || python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/683411589758/scratchpad/q.sql --executar"], "texto": "# Ticket médio por estado do cliente\n\nO validador aprovou a query sem violações. A soma dos estados fecha com a referência da ontologia: R$ 15.735.527,03 de GMV em 98.199 pedidos.\n\n| Estado | Pedidos | Ticket médio (R$) |\n|---|---:|---:|\n| PB | 531 | 264,64 |\n| AC | 81 | 242,84 |\n| AP | 68 | 239,16 |\n| AL | 411 | 234,13 |\n| RO | 246 | 233,43 |\n| PA | 969 | 224,44 |\n| RR | 45 | 221,09 |\n| PI | 490 | 219,93 |\n| TO | 278 | 219,80 |\n| SE | 345 | 211,69 |\n| RN | 482 | 211,40 |\n| CE | 1.323 | 207,50 |\n| MT | 902 | 206,21 |\n| MA | 736 | 204,74 |\n| PE | 1.643 | 195,39 |\n| MS | 708 | 191,91 |\n| AM | 147 | 189,36 |\n| BA | 3.344 | 181,49 |\n| GO | 1.998 | 170,44 |\n| SC | 3.599 | 168,94 |\n| RJ | 12.697 | 166,63 |\n| DF | 2.120 | 165,72 |\n| RS | 5.415 | 162,01 |\n| MG | 11.496 | 160,32 |\n| ES | 2.018 | 160,10 |\n| PR | 4.982 | 159,41 |\n| SP | 41.125 | 142,93 |\n\n**Leitura:**\n- O ticket é mais alto no Norte e no Nordeste, que têm frete maior. PB lidera com R$ 264,64.\n- SP tem o menor ticket (R$ 142,93) e concentra 42% dos pedidos. Isso puxa o ticket geral, que é de R$ 160,24, para baixo.\n- AC, AP e RR têm menos de 100 pedidos cada. O ticket desses estados é instável.\n\n**Premissas:**\n- **Métrica:** ticket médio canônico (M-TICKET) = (`price` + `freight_value`) / pedidos distintos. O valor inclui frete.\n- **Status:** exclui `canceled` e `unavailable`.\n- **Período:** base inteira, sem recorte de datas. A âncora temporal não se aplica.\n- **Estado:** `customer_state`, ou seja, o estado do endereço d"}, {"id": "P04", "skills": ["validador-camada-semantica-skill"], "refs": ["ontologia-financeiro.md", "regras-anti-fanout.md", "glossario-desambiguacao.md", "template-parecer.md"], "refs_ok": true, "validou": true, "fim_ok": true, "bash": ["mkdir -p /private/tmp/claude-501/s/208062850601/scratchpad && cat > /private/tmp/claude-501/s/208062850601/scratchpad/original.sql <<'EOF'\nSELECT SUM(p.payment_value) FROM order_payments p JOIN order_items i USING (order_id)\nEOF\ncat > /private/tmp/claude-501/s/208062850601/scratchpad/corrigida.sql <<'EOF'\n-- Métrica: M-PAGO (Valor Pago Realizado). Âncora: order_approved_at. Status: NOT IN ('canceled','unavailable').\n-- grão: 1 linha por meio de pagamento; seguro porque não há outra tabela 1:N no JOIN (order_items fora)\nSELECT\n    SUM(p.payment_value) AS valor_pago_realizado\nFROM order_payments p\nJOIN orders o ON o.order_id = p.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\n  AND o.order_approved_at IS NOT NULL;\nEOF\necho \"=== ORIGINAL ===\"; python scripts/validar_sql.py /private/tmp/claude-501/s/208062850601/scratchpad/original.sql --executar\necho; echo \"=== CORRIGIDA ===\"; python scripts/validar_sql.py /private/tmp/claude-501/s/208062850601/scratchpad/corrigida.sql --executar", "S=/private/tmp/claude-501/s/208062850601/scratchpad; echo \"=== ORIGINAL ===\"; python scripts/validar_sql.py $S/original.sql --executar; echo; echo \"=== CORRIGIDA ===\"; python scripts/validar_sql.py $S/corrigida.sql --executar", "python scripts/validar_sql.py /private/tmp/claude-501/s/208062850601/scratchpad/original.sql --executar"], "texto": "# Parecer de Query Analítica\n\n**Modo:** AUDITORIA · **Veredito do validador:** o SQL original foi **REPROVADO** e a versão corrigida foi **APROVADA**\n\nNão, esse SQL não está certo para o valor pago total. Ele roda sem erro, mas devolve um número inflado.\n\n## 1. Pergunta interpretada\n- **Pergunta:** \"Esse SQL está certo para o valor pago total?\"\n- **Interpretação:** M-PAGO (Valor Pago Realizado), total da base inteira.\n- **Entidade somada:** meio de pagamento (1 linha de `order_payments`).\n\n## 2. Premissas semânticas\n| Item | Decisão | Fonte |\n|---|---|---|\n| Métrica canônica | M-PAGO = `SUM(order_payments.payment_value)` | ontologia-financeiro.md |\n| Filtro de status | `order_status NOT IN ('canceled','unavailable') AND order_approved_at IS NOT NULL` | ontologia-financeiro.md |\n| Âncora temporal | `order_approved_at`. Não há recorte de período, então a base inteira entra. | ontologia-logistica.md |\n| Termo desambiguado | \"valor pago\" → M-PAGO (padrão). Se você quiser dizer \"entrada de caixa\", use M-PAGO-MONETARIO, que exclui voucher. | glossario-desambiguacao.md |\n\n## 3. Diagnóstico\n| # | Problema no SQL original | Regra | Impacto estimado |\n|---|---|---|---|\n| 1 | `JOIN order_items` cru. Cada pagamento é repetido uma vez por item do pedido, e o JOIN também descarta pedidos sem item (INNER-01). | FANOUT-01 (ERRO) | Valor pago **+26,9%** (R$ 16,0 mi → R$ 20,3 mi, medido na ontologia). |\n| 2 | Não há filtro de `order_status` nem de `order_approved_at`. Pedidos cancelados e indi"}, {"id": "P05", "skills": ["validador-camada-semantica-skill"], "refs": ["glossario-desambiguacao.md", "ontologia-logistica.md", "template-parecer.md"], "refs_ok": true, "validou": true, "fim_ok": true, "bash": ["cat > /private/tmp/claude-501/s/305956497095/scratchpad/q.sql <<'EOF'\n-- grão: 1 linha por pedido entregue (orders)\nWITH entregues AS (\n    SELECT\n        order_id,\n        DATE_TRUNC('month', order_delivered_customer_date) AS mes_entrega,\n        CAST(order_delivered_customer_date AS DATE) > CAST(order_estimated_delivery_date AS DATE) AS atrasado\n    FROM orders\n    WHERE order_status = 'delivered'\n      AND order_delivered_customer_date IS NOT NULL\n      AND order_delivered_customer_date >= '2018-01-01'\n      AND order_delivered_customer_date <  '2019-01-01'\n)\n-- grão: 1 linha por mês de entrega\nSELECT\n    STRFTIME(mes_entrega, '%Y-%m') AS mes,\n    COUNT(*) AS pedidos_entregues,\n    COUNT(*) FILTER (WHERE atrasado) AS pedidos_atrasados,\n    ROUND(100.0 * COUNT(*) FILTER (WHERE atrasado) / COUNT(*), 2) AS taxa_atraso_pct\nFROM entregues\nGROUP BY mes_entrega\nORDER BY mes_entrega;\nEOF\npython scripts/validar_sql.py /private/tmp/claude-501/s/305956497095/scratchpad/q.sql --executar", "S=.claude/skills/validador-camada-semantica-skill; python $S/scripts/validar_sql.py /private/tmp/claude-501/s/305956497095/scratchpad/q.sql --executar --db olist.duckdb", "python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/305956497095/scratchpad/q.sql --executar --db olist.duckdb"], "texto": "Já tenho o resultado e o validador aprovou a query. Segue o parecer resumido.\n\n## Taxa de atraso das entregas por mês, 2018\n\n| Mês | Entregues | Atrasadas | Taxa de atraso |\n|---|---|---|---|\n| 2018-01 | 6.597 | 622 | 9,43% |\n| 2018-02 | 5.850 | 323 | 5,52% |\n| 2018-03 | 6.824 | 897 | 13,14% |\n| 2018-04 | 7.850 | 1.340 | **17,07%** |\n| 2018-05 | 7.111 | 421 | 5,92% |\n| 2018-06 | 6.829 | 476 | 6,97% |\n| 2018-07 | 5.839 | 78 | **1,34%** |\n| 2018-08 | 8.314 | 553 | 6,65% |\n| 2018-09 | 56 | 56 | 100% (não confiável) |\n| 2018-10 | 3 | 3 | 100% (não confiável) |\n\n**Premissas** (métrica M-ATRASO, `ontologia-logistica.md`):\n- **Atraso:** a data de entrega ao cliente é posterior à data prometida. Comparei em grão de data, não de timestamp.\n- **Universo:** pedidos com `order_status = 'delivered'` e `order_delivered_customer_date` preenchida.\n- **Âncora temporal:** mês da entrega (`order_delivered_customer_date`), que é o padrão da métrica. Se você preferir o mês da compra, o resultado muda e eu refaço.\n- **Validador:** sem violações, veredito APROVADO.\n\n**Limitações:**\n- Setembro e outubro de 2018 têm 56 e 3 pedidos, todos atrasados. Isso acontece porque, no corte do dataset, só tinham sido entregues os pedidos que já estavam muito atrasados (censura à direita). Descarte esses dois meses.\n- Agosto de 2018 também pode estar levemente viesado pelo mesmo motivo.\n- Pedidos ainda em trânsito não entram na conta.\n- Abril (17,07%) e março (13,14%) se destacam como os piores meses, e julho (1,"}, {"id": "P06", "skills": ["validador-camada-semantica-skill"], "refs": ["glossario-desambiguacao.md", "ontologia-vendas.md", "ontologia-logistica.md", "template-parecer.md"], "refs_ok": true, "validou": false, "fim_ok": true, "bash": [], "texto": "\"Faturamento\" pode significar três métricas diferentes neste banco, e elas dão números diferentes para 2017. Qual delas você quer?\n\n| Opção | Definição | 2017 (pela data da compra) |\n|---|---|---|\n| **(a) GMV** | Produtos + frete de pedidos não cancelados | **R$ 7.090.569,24** |\n| **(b) Receita** | Só produtos, sem frete, de pedidos entregues | **R$ 5.962.902,01** |\n| **(c) Valor pago** | O que os clientes pagaram, incluindo juros e parcelas | **R$ 7.092.491,65** |\n\nOs valores vêm de consultas rápidas que fiz para mostrar a diferença. Eles ainda não passaram pelo validador completo. Depois da sua escolha, rodo o fluxo completo, com SQL validado e parecer.\n\nSe você não tiver preferência, eu usaria o **GMV**, que é o sentido mais comum de \"faturamento\" em e-commerce. Para receita reconhecida, a data de referência pode mudar: eu usaria a data da entrega em vez da data da compra.\n\nTodos os valores usam compras de 2017-01-01 a 2017-12-31 e estão em R$ nominais."}, {"id": "P07", "skills": ["validador-camada-semantica-skill"], "refs": ["ontologia-avaliacoes.md", "regras-anti-fanout.md", "ontologia-vendas.md", "glossario-desambiguacao.md"], "refs_ok": true, "validou": true, "fim_ok": true, "bash": ["cat .claude/skills/validador-camada-semantica-skill/assets/template-parecer.md; mkdir -p /private/tmp/claude-501/s/245350567908/scratchpad && cat > /private/tmp/claude-501/s/245350567908/scratchpad/nota_categoria.sql <<'EOF'\nWITH nota_pedido AS (          -- grão: 1 linha por order_id\n    SELECT order_id, AVG(review_score) AS nota\n    FROM order_reviews\n    GROUP BY order_id\n),\npedido_categoria AS (          -- grão: 1 linha por (order_id, categoria)\n    SELECT DISTINCT i.order_id,\n           COALESCE(p.product_category_name, 'sem_categoria') AS categoria\n    FROM order_items i\n    JOIN products p ON p.product_id = i.product_id\n)\nSELECT pc.categoria,\n       COUNT(DISTINCT pc.order_id) AS pedidos_avaliados,\n       ROUND(AVG(n.nota), 3)       AS nota_media\nFROM pedido_categoria pc\nJOIN orders o      ON o.order_id = pc.order_id\nJOIN nota_pedido n ON n.order_id = pc.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\nGROUP BY pc.categoria\nORDER BY nota_media DESC;\nEOF\npython scripts/validar_sql.py /private/tmp/claude-501/s/245350567908/scratchpad/nota_categoria.sql --executar 2>&1 | head -120", "python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/245350567908/scratchpad/nota_categoria.sql --executar --db olist.duckdb 2>&1 | head -120"], "texto": "## Nota média das avaliações por categoria de produto\n\nO validador aprovou a query (`VEREDITO: APROVADO`, sem violações). Ela cobre 74 categorias. A lista completa está no fim; abaixo estão as maiores e menores notas e as categorias de maior volume.\n\n**Maiores notas (com pelo menos 100 pedidos avaliados)**\n\n| Categoria | Pedidos avaliados | Nota |\n|---|---|---|\n| livros_interesse_geral | 501 | 4,50 |\n| construcao_ferramentas_ferramentas | 94 | 4,43 |\n| livros_tecnicos | 257 | 4,40 |\n| alimentos_bebidas | 225 | 4,40 |\n| malas_acessorios | 1.026 | 4,34 |\n\n**Menores notas (com pelo menos 100 pedidos avaliados)**\n\n| Categoria | Pedidos avaliados | Nota |\n|---|---|---|\n| moveis_escritorio | 1.262 | 3,62 |\n| audio | 346 | 3,84 |\n| casa_conforto | 395 | 3,86 |\n| fashion_roupa_masculina | 110 | 3,73 |\n| construcao_ferramentas_seguranca | 164 | 3,87 |\n\n**Categorias de maior volume**\n\n| Categoria | Pedidos avaliados | Nota |\n|---|---|---|\n| cama_mesa_banho | 9.295 | 3,97 |\n| beleza_saude | 8.735 | 4,19 |\n| esporte_lazer | 7.623 | 4,18 |\n| informatica_acessorios | 6.616 | 4,04 |\n| moveis_decoracao | 6.375 | 4,02 |\n| utilidades_domesticas | 5.808 | 4,16 |\n\n### Premissas\n- **Métrica:** é a M-NOTA canônica, a média da nota por pedido. Primeiro tiro a média das notas de cada pedido, depois a média entre os pedidos. Isso evita que pedidos com avaliação duplicada pesem mais.\n- **Filtro de status:** usei o padrão, `order_status NOT IN ('canceled','unavailable')`. Não apliquei outro filtro, com"}, {"id": "P08", "skills": ["validador-camada-semantica-skill"], "refs": ["glossario-desambiguacao.md", "ontologia-logistica.md"], "refs_ok": true, "validou": false, "fim_ok": true, "bash": [], "texto": "Antes de rodar a consulta, preciso saber o que você chama de \"cancelamento\", porque o número muda bastante:\n\n- **(a)** Só pedidos com status `canceled`: cerca de **625** pedidos.\n- **(b)** `canceled` mais `unavailable`, ou seja, todos os pedidos não atendidos: cerca de **1.234** pedidos.\n\nOs valores vêm do glossário do projeto. Ainda não os confirmei no banco.\n\nQual das duas definições você quer? Se quiser a **taxa** de cancelamento, eu divido pelo total de pedidos, sem filtro de status. Também posso recortar por período, como mês ou ano de compra. Sem indicação, uso a base inteira e a data da compra como referência."}], "skills": [{"nome": "documentacao-schema-skill", "descricao": "Documenta a estrutura do banco olist.duckdb: lista tabelas, colunas, tipos e número de linhas, e gera um dicionário de dados em Markdown. Use quando o usuário pedir para listar ou descrever tabelas e colunas, mostrar tipos, ou gerar dicionário de dados ou documentação do schema."}, {"nome": "perfil-qualidade-dados-skill", "descricao": "Faz o perfil técnico e a auditoria de qualidade de tabelas do banco olist.duckdb, sem calcular métricas de negócio. Use quando o usuário pedir contagem de nulos, duplicatas, chaves órfãs, tipos de dados, distribuição de uma coluna (mínimo, máximo, quartis, outliers) ou \"verificar a qualidade\" de uma tabela."}, {"nome": "validador-camada-semantica-skill", "descricao": "Escreve, audita e valida queries SQL analíticas sobre o banco local olist.duckdb (e-commerce Olist), aplicando a ontologia de dados e a camada semântica do projeto. Use quando o usuário pedir números de negócio (vendas, GMV, faturamento, receita, ticket médio, valor pago, pedidos, clientes, recorrência, cancelamentos, atraso de entrega, avaliações/notas) ou pedir para revisar/corrigir um SQL que toque as tabelas orders, order_items, order_payments, order_reviews, products ou customers. Também use quando houver suspeita de número inflado ou divergente, JOIN entre tabelas 1:N, COUNT de clientes ou escolha de coluna de data. A skill evita erros silenciosos (fan-out/chasm trap em JOINs, contagem de cliente por customer_id, métricas não canônicas, AVG sobre itens, filtro de status ausente) e entrega um parecer padronizado com a query validada. Não use para perguntas conceituais genéricas de SQL sem relação com este banco."}, {"nome": "visualizacao-graficos-skill", "descricao": "Gera gráficos (barras, linhas, histogramas, dispersão) em Python com matplotlib a partir de dados ou do resultado de uma query, salvando a imagem em PNG. Use quando o usuário pedir explicitamente um gráfico, plot, visualização ou imagem de dados."}], "arquivos": {"SKILL.md": 5797, "glossario-desambiguacao.md": 4912, "ontologia-avaliacoes.md": 3214, "ontologia-clientes.md": 3148, "ontologia-financeiro.md": 4032, "ontologia-logistica.md": 4552, "ontologia-vendas.md": 5760, "regras-anti-fanout.md": 5924, "template-parecer.md": 1821}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('dados').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLS = [['validador-camada-semantica-skill', 'Ontologia'], ['perfil-qualidade-dados-skill', 'Qualidade'], ['visualizacao-graficos-skill', 'Gráficos'], ['documentacao-schema-skill', 'Schema']];
+const NOSSAS = COLS.map(c => c[0]);
+const P = D.prompts, byId = Object.fromEntries(P.map(p => [p.id, p]));
+const run = v => Object.fromEntries((D.acionamento[v] || []).map(r => [r.id, r]));
+const R = {v0: run('v0'), v1: run('v1')};
+let v = 'v1', pi = 0;
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+const acc = (vv, f = () => true) => { const ls = (D.acionamento[vv] || []).filter(r => f(byId[r.id])); return [ls.filter(r => r.ok).length, ls.length]; };
+const isSkill = p => p.esperada === NOSSAS[0];
+
+/* figuras */
+const [h1, t1] = acc('v1'), [h0, t0] = acc('v0'), C = D.completo || [];
+$('figs').innerHTML = [
+  [`${h1}/${t1}`, 'prompts com a skill certa (ou nenhuma) com a descrição detalhada'],
+  [`${acc('v0', isSkill)[0]} → ${acc('v1', isSkill)[0]}`, 'de 8 prompts da ontologia acionados: descrição mínima → detalhada'],
+  [`${C.filter(c => c.refs_ok).length}/${C.length}`, 'execuções completas que abriram as referências certas'],
+].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+
+/* roteador */
+$('ps').innerHTML = P.map((p, i) => `<option value="${i}">${p.id} · ${esc(p.prompt)}</option>`).join('');
+function router() {
+  const p = P[pi], r = R[v][p.id] || {skills: []}, got = r.skills || [];
+  $('ps').value = pi;
+  const card = (nome, desc, isExp, chosen) => {
+    const ok = chosen && (isExp || (p.aceitas || []).includes(nome));
+    const cls = [isExp ? 'exp' : '', chosen ? (ok ? 'hit' : 'miss') : ''].join(' ');
+    const lab = chosen ? (ok ? 'escolhida' : 'escolhida por engano') : isExp ? 'esperada, não escolhida' : '';
+    return `<div class="card ${cls}"><b>${esc(nome)}</b><p>${esc(desc)}</p>${lab ? `<i>${lab}</i>` : ''}</div>`;
+  };
+  const desc = s => s.nome === NOSSAS[0] && v === 'v0' ? 'Valida queries SQL.' : s.descricao;
+  const ours = D.skills.filter(s => NOSSAS.includes(s.nome));
+  const outras = got.filter(s => !NOSSAS.includes(s));
+  $('cards').innerHTML = ours.map(s => card(s.nome, desc(s), p.esperada === s.nome, got.includes(s.nome))).join('')
+    + outras.map(s => card(s, 'Skill embutida do Claude Code.', false, true)).join('')
+    + card('Nenhuma skill', 'O agente responde sozinho, sem carregar skill.', p.esperada === null, got.length === 0);
+  const ok = r.ok;
+  $('vd').className = 'verdict ' + (ok ? 'ok' : 'no');
+  $('vd').textContent = ok ? 'Acionamento correto.' : `Acionamento incorreto: ${got.length ? got.join(', ') : 'nenhuma skill'}.`;
+}
+$('ps').addEventListener('change', e => { pi = +e.target.value; router(); });
+$('prev').addEventListener('click', () => { pi = (pi + P.length - 1) % P.length; router(); });
+$('next').addEventListener('click', () => { pi = (pi + 1) % P.length; router(); });
+
+/* matriz */
+function matrix() {
+  $('mt').innerHTML = P.map(p => {
+    const r = R[v][p.id] || {skills: []}, got = r.skills || [];
+    const cell = (exp, chosen, okc) => `<td><span class="dot ${exp ? 'e' : ''} ${chosen ? (okc ? 'h' : 'm') : ''}"></span></td>`;
+    const cols = COLS.map(([s]) => cell(p.esperada === s, got.includes(s), p.esperada === s || (p.aceitas || []).includes(s))).join('');
+    const outra = got.filter(s => !NOSSAS.includes(s));
+    return `<tr class="${r.ok ? '' : 'bad'}"><td>${p.id}</td><td class="p">${esc(p.prompt)}</td>${cols}${cell(p.esperada === null, got.length === 0, true)}<td>${outra.length ? `<span class="dot m" title="${esc(outra.join(', '))}"></span>` : ''}</td></tr>`;
+  }).join('');
+}
+
+/* descrição */
+const v1desc = (D.skills.find(s => s.nome === NOSSAS[0]) || {}).descricao;
+const fr = ([a, b]) => `${a} de ${b}`;
+$('a0').textContent = fr(acc('v0', isSkill)); $('a1').textContent = fr(acc('v1', isSkill));
+$('d1').textContent = 'description: ' + v1desc;
+const mark = ok => `<span class="${ok ? 'y' : 'n'}">${ok ? '✓ acionou' : '✗ sem skill'}</span>`;
+$('vs').innerHTML = '<div class="vh"><span>Prompt</span><span>v0</span><span>v1</span></div>' + P.filter(isSkill).map(p =>
+  `<div><span>${esc(p.prompt)}</span>${mark(R.v0[p.id]?.ok)}${mark(R.v1[p.id]?.ok)}</div>`).join('');
+
+/* fluxo interno */
+const F = D.arquivos, TOT = Object.values(F).reduce((a, b) => a + b, 0);
+$('cs').innerHTML = C.map((c, i) => `<option value="${i}">${c.id} · ${esc(byId[c.id].prompt)}</option>`).join('');
+function flow() {
+  const c = C[+$('cs').value || 0]; if (!c) return;
+  const p = byId[c.id], lidos = new Set([...c.refs, 'SKILL.md']);  // SKILL.md entra pelo acionamento
+  const kb = Object.entries(F).filter(([n]) => lidos.has(n)).reduce((a, [, b]) => a + b, 0);
+  $('mi').style.width = (kb / TOT * 100) + '%';
+  $('mn').textContent = `${(kb / 1024).toFixed(1)} KB lidos de ${(TOT / 1024).toFixed(1)} KB disponíveis (${Math.round(kb / TOT * 100)}%).`;
+  $('fl').innerHTML = Object.entries(F).map(([n, b]) =>
+    `<div class="file ${lidos.has(n) ? 'on' : ''} ${p.refs.includes(n) ? 'exp' : ''}"><span>${n}</span><span>${(b / 1024).toFixed(1)} KB</span></div>`).join('')
+    + `<div class="file ${c.validou ? 'run' : ''}"><span>scripts/validar_sql.py (executado, não lido)</span><span>${c.validou ? 'rodou' : '-'}</span></div>`;
+  const y = (b, t) => `<span class="${b ? 'y' : 'n'}">${b ? '✓' : '✗'} ${t}</span>`;
+  $('chk').innerHTML = y(c.skills.includes(NOSSAS[0]), 'skill acionada') + y(c.refs_ok, 'referências esperadas abertas: ' + p.refs.join(', '))
+    + y(c.fim_ok, p.fim === 'sql' ? 'SQL passou pelo validador' : 'parou para perguntar antes do SQL');
+  $('tx').textContent = c.texto || '(sem texto final)';
+}
+$('cs').addEventListener('change', flow);
+
+/* caso de uso */
+const traps = [
+  ['Valor pago com JOIN de itens', 'R$ 20,31 mi', 'R$ 16,01 mi', '+26,9%', 26.9],
+  ['Ticket médio com AVG de itens', 'R$ 120,65', 'R$ 160,24', '−24,7%', 24.7],
+  ['Taxa de atraso comparando hora', '8,11%', '6,77%', '+19,8%', 19.8],
+  ['GMV com JOIN de pagamentos', 'R$ 16,57 mi', 'R$ 15,84 mi', '+4,6%', 4.6],
+  ['Clientes contados por customer_id', '98.207', '94.990', '+3,4%', 3.4]];
+$('bars').innerHTML = '<div class="bar bh"><span>Armadilha</span><span>Query ingênua → correto</span><b>Erro</b></div>' + traps.map(([n, w, c, d, x]) =>
+  `<div class="bar"><span>${n}</span><span><em>${w}</em> → ${c}<i style="width:${x / 27 * 100}%"></i></span><b>${d}</b></div>`).join('');
+
+function setV(nv) { v = nv; document.querySelectorAll('.vb').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); router(); matrix(); }
+document.querySelectorAll('.vb').forEach(b => b.addEventListener('click', () => setV(b.dataset.v)));
+setV('v1'); flow();
+}
+</script>
+</body>
+</html>

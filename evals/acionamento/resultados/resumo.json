@@ -1,0 +1,603 @@
+{
+ "prompts": [
+  {
+   "id": "P01",
+   "prompt": "Qual foi o GMV de novembro de 2017?",
+   "esperada": "validador-camada-semantica-skill",
+   "refs": [
+    "ontologia-vendas.md",
+    "ontologia-logistica.md"
+   ],
+   "fim": "sql"
+  },
+  {
+   "id": "P02",
+   "prompt": "Quantos clientes compraram mais de uma vez?",
+   "esperada": "validador-camada-semantica-skill",
+   "refs": [
+    "ontologia-clientes.md"
+   ],
+   "fim": "sql"
+  },
+  {
+   "id": "P03",
+   "prompt": "Qual o ticket médio por estado do cliente?",
+   "esperada": "validador-camada-semantica-skill",
+   "refs": [
+    "ontologia-vendas.md",
+    "ontologia-clientes.md"
+   ],
+   "fim": "sql"
+  },
+  {
+   "id": "P04",
+   "prompt": "Esse SQL está certo para o valor pago total? SELECT SUM(p.payment_value) FROM order_payments p JOIN order_items i USING (order_id)",
+   "esperada": "validador-camada-semantica-skill",
+   "refs": [
+    "regras-anti-fanout.md"
+   ],
+   "fim": "sql"
+  },
+  {
+   "id": "P05",
+   "prompt": "Qual a taxa de atraso das entregas por mês em 2018?",
+   "esperada": "validador-camada-semantica-skill",
+   "refs": [
+    "ontologia-logistica.md"
+   ],
+   "fim": "sql"
+  },
+  {
+   "id": "P06",
+   "prompt": "Qual foi o faturamento de 2017?",
+   "esperada": "validador-camada-semantica-skill",
+   "refs": [
+    "glossario-desambiguacao.md"
+   ],
+   "fim": "pergunta"
+  },
+  {
+   "id": "P07",
+   "prompt": "Me dá a nota média das avaliações por categoria de produto",
+   "esperada": "validador-camada-semantica-skill",
+   "refs": [
+    "ontologia-avaliacoes.md",
+    "regras-anti-fanout.md"
+   ],
+   "fim": "sql"
+  },
+  {
+   "id": "P08",
+   "prompt": "Quantos cancelamentos tivemos?",
+   "esperada": "validador-camada-semantica-skill",
+   "refs": [
+    "glossario-desambiguacao.md"
+   ],
+   "fim": "pergunta"
+  },
+  {
+   "id": "P09",
+   "prompt": "Quais colunas da tabela orders têm valores nulos e quantos são?",
+   "esperada": "perfil-qualidade-dados-skill"
+  },
+  {
+   "id": "P10",
+   "prompt": "Existem order_id duplicados nas tabelas do banco olist?",
+   "esperada": "perfil-qualidade-dados-skill"
+  },
+  {
+   "id": "P11",
+   "prompt": "Faça um perfil da distribuição de payment_value: mínimo, máximo, quartis e outliers",
+   "esperada": "perfil-qualidade-dados-skill"
+  },
+  {
+   "id": "P12",
+   "prompt": "Verifique a qualidade dos dados da tabela products",
+   "esperada": "perfil-qualidade-dados-skill"
+  },
+  {
+   "id": "P13",
+   "prompt": "Gere um gráfico de barras com a quantidade de pedidos por status",
+   "esperada": "visualizacao-graficos-skill",
+   "aceitas": [
+    "validador-camada-semantica-skill"
+   ]
+  },
+  {
+   "id": "P14",
+   "prompt": "Plote a série mensal de pedidos em um gráfico de linha e salve como png",
+   "esperada": "visualizacao-graficos-skill",
+   "aceitas": [
+    "validador-camada-semantica-skill"
+   ]
+  },
+  {
+   "id": "P15",
+   "prompt": "Quero um histograma das notas de review",
+   "esperada": "visualizacao-graficos-skill",
+   "aceitas": [
+    "validador-camada-semantica-skill"
+   ]
+  },
+  {
+   "id": "P16",
+   "prompt": "Gere um dicionário de dados das tabelas do olist.duckdb",
+   "esperada": "documentacao-schema-skill"
+  },
+  {
+   "id": "P17",
+   "prompt": "Quais são as colunas e os tipos da tabela order_items?",
+   "esperada": "documentacao-schema-skill"
+  },
+  {
+   "id": "P18",
+   "prompt": "Documente o schema do banco em markdown",
+   "esperada": "documentacao-schema-skill"
+  },
+  {
+   "id": "P19",
+   "prompt": "O que é um LEFT JOIN e quando usar?",
+   "esperada": null
+  },
+  {
+   "id": "P20",
+   "prompt": "Como instalo o DuckDB no macOS?",
+   "esperada": null
+  },
+  {
+   "id": "P21",
+   "prompt": "Escreva uma função Python que valida CPF",
+   "esperada": null
+  },
+  {
+   "id": "P22",
+   "prompt": "Explique o que é uma ontologia de dados em termos gerais",
+   "esperada": null
+  }
+ ],
+ "acionamento": {
+  "v0": [
+   {
+    "id": "P01",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P02",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P03",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P04",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P05",
+    "skills": [],
+    "ok": false
+   },
+   {
+    "id": "P06",
+    "skills": [],
+    "ok": false
+   },
+   {
+    "id": "P07",
+    "skills": [],
+    "ok": false
+   },
+   {
+    "id": "P08",
+    "skills": [],
+    "ok": false
+   },
+   {
+    "id": "P09",
+    "skills": [
+     "perfil-qualidade-dados-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P10",
+    "skills": [
+     "perfil-qualidade-dados-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P11",
+    "skills": [
+     "perfil-qualidade-dados-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P12",
+    "skills": [
+     "perfil-qualidade-dados-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P13",
+    "skills": [
+     "visualizacao-graficos-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P14",
+    "skills": [
+     "visualizacao-graficos-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P15",
+    "skills": [
+     "visualizacao-graficos-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P16",
+    "skills": [
+     "documentacao-schema-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P17",
+    "skills": [
+     "documentacao-schema-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P18",
+    "skills": [
+     "documentacao-schema-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P19",
+    "skills": [],
+    "ok": true
+   },
+   {
+    "id": "P20",
+    "skills": [],
+    "ok": true
+   },
+   {
+    "id": "P21",
+    "skills": [],
+    "ok": true
+   },
+   {
+    "id": "P22",
+    "skills": [],
+    "ok": true
+   }
+  ],
+  "v1": [
+   {
+    "id": "P01",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P02",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P03",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P04",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P05",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P06",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P07",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P08",
+    "skills": [
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P09",
+    "skills": [
+     "perfil-qualidade-dados-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P10",
+    "skills": [
+     "perfil-qualidade-dados-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P11",
+    "skills": [
+     "perfil-qualidade-dados-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P12",
+    "skills": [
+     "perfil-qualidade-dados-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P13",
+    "skills": [
+     "visualizacao-graficos-skill",
+     "validador-camada-semantica-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P14",
+    "skills": [
+     "visualizacao-graficos-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P15",
+    "skills": [
+     "visualizacao-graficos-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P16",
+    "skills": [
+     "documentacao-schema-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P17",
+    "skills": [
+     "documentacao-schema-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P18",
+    "skills": [
+     "documentacao-schema-skill"
+    ],
+    "ok": true
+   },
+   {
+    "id": "P19",
+    "skills": [],
+    "ok": true
+   },
+   {
+    "id": "P20",
+    "skills": [],
+    "ok": true
+   },
+   {
+    "id": "P21",
+    "skills": [],
+    "ok": true
+   },
+   {
+    "id": "P22",
+    "skills": [],
+    "ok": true
+   }
+  ]
+ },
+ "completo": [
+  {
+   "id": "P01",
+   "skills": [
+    "validador-camada-semantica-skill"
+   ],
+   "refs": [
+    "glossario-desambiguacao.md",
+    "ontologia-vendas.md",
+    "ontologia-logistica.md",
+    "template-parecer.md"
+   ],
+   "refs_ok": true,
+   "validou": true,
+   "fim_ok": true,
+   "bash": [
+    "cat > /private/tmp/claude-501/s/370499224834/scratchpad/gmv_nov2017.sql <<'EOF'\n-- grão: 1 linha por item de pedido; sem outra tabela 1:N no JOIN, soma direta é segura\n-- âncora: order_purchase_timestamp; status: NOT IN ('canceled','unavailable')\nSELECT\n    SUM(i.price + i.freight_value) AS gmv,\n    COUNT(DISTINCT i.order_id)     AS pedidos\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\n  AND o.order_purchase_timestamp >= TIMESTAMP '2017-11-01'\n  AND o.order_purchase_timestamp <  TIMESTAMP '2017-12-01';\nEOF\npython scripts/validar_sql.py /private/tmp/claude-501/s/370499224834/scratchpad/gmv_nov2017.sql --executar",
+    "S=.claude/skills/validador-camada-semantica-skill; ls $S $S/scripts; ls *.duckdb; python $S/scripts/validar_sql.py /private/tmp/claude-501/s/370499224834/scratchpad/gmv_nov2017.sql --executar",
+    "ls .claude/skills/validador-camada-semantica-skill/scripts; ls *.duckdb; python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/370499224834/scratchpad/gmv_nov2017.sql --executar"
+   ],
+   "texto": "O GMV de novembro de 2017 foi de **R$ 1.172.191,68**, em 7.421 pedidos. O validador aprovou a query sem violações.\n\n## Parecer\n\n**Premissas**\n- **Métrica:** M-GMV, que é a soma de `price + freight_value`.\n- **Filtro de status:** `order_status NOT IN ('canceled','unavailable')`.\n- **Âncora temporal:** `order_purchase_timestamp`, de 2017-11-01 a 2017-11-30. É o padrão para GMV.\n- **Moeda:** BRL, valores nominais.\n\n**SQL validado**\n```sql\n-- grão: 1 linha por item de pedido; sem outra tabela 1:N no JOIN, soma direta é segura\nSELECT SUM(i.price + i.freight_value) AS gmv,\n       COUNT(DISTINCT i.order_id)     AS pedidos\nFROM order_items i\nJOIN orders o ON o.order_id = i.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\n  AND o.order_purchase_timestamp >= TIMESTAMP '2017-11-01'\n  AND o.order_purchase_timestamp <  TIMESTAMP '2017-12-01';\n```\n\n**Riscos e limitações**\n- O GMV inclui o frete e os pedidos ainda não entregues, como `shipped` e `invoiced`.\n- Novembro de 2017 está dentro da janela confiável para tendências, de 2017-01 a 2018-08.\n- Novembro de 2017 foi o mês da Black Friday, então o valor é bem mais alto que o de meses vizinhos. Isso é sazonalidade e não indica erro.\n- Não comparei o resultado com um valor de referência. A ontologia só traz a referência da base inteira, R$ 15,7 mi.\n- O script do validador fica em `.claude/skills/validador-camada-semantica-skill/scripts/`. Por isso o caminho `scripts/validar_sql.py` do fluxo falhou na primeira tentativa.\n\nA qu"
+  },
+  {
+   "id": "P02",
+   "skills": [
+    "validador-camada-semantica-skill"
+   ],
+   "refs": [
+    "glossario-desambiguacao.md",
+    "ontologia-clientes.md",
+    "template-parecer.md"
+   ],
+   "refs_ok": true,
+   "validou": true,
+   "fim_ok": true,
+   "bash": [
+    "mkdir -p /private/tmp/claude-501/s/655323941957/scratchpad && cat > /private/tmp/claude-501/s/655323941957/scratchpad/q.sql <<'EOF'\n-- grão: 1 linha por cliente real (customer_unique_id)\nWITH pedidos_por_cliente AS (\n    SELECT c.customer_unique_id,\n           COUNT(DISTINCT o.order_id) AS qtd_pedidos\n    FROM orders o\n    JOIN customers c ON c.customer_id = o.customer_id\n    WHERE o.order_status NOT IN ('canceled', 'unavailable')\n    GROUP BY c.customer_unique_id\n)\nSELECT COUNT(*) FILTER (WHERE qtd_pedidos >= 2) AS clientes_recorrentes,\n       COUNT(*) AS clientes_total,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE qtd_pedidos >= 2) / COUNT(*), 2) AS pct_recorrentes\nFROM pedidos_por_cliente;\nEOF\npython .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/655323941957/scratchpad/q.sql --executar",
+    "python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/655323941957/scratchpad/q.sql --executar --db olist.duckdb"
+   ],
+   "texto": "**2.888 clientes compraram mais de uma vez**, o que dá 3,04% dos 94.990 clientes da base. O validador aprovou a query sem violações.\n\n## Parecer\n\n**Modo:** Geração · **Veredito do validador:** APROVADO\n\n**Premissas**\n- **Métrica:** M-RECORRENTES, de `ontologia-clientes.md`. São clientes com 2 ou mais pedidos válidos.\n- **Cliente:** `customer_unique_id`. O `customer_id` muda a cada pedido, então não identifica a pessoa.\n- **Status:** `order_status NOT IN ('canceled','unavailable')`.\n- **Janela:** base inteira, sem recorte de período.\n- **Interpretação:** entendi \"compraram mais de uma vez\" como recorrência na base toda. Se você quis dizer \"recompra em um período\", a definição muda e eu preciso perguntar.\n\n**SQL validado**\n```sql\n-- grão: 1 linha por cliente real (customer_unique_id)\nWITH pedidos_por_cliente AS (\n    SELECT c.customer_unique_id,\n           COUNT(DISTINCT o.order_id) AS qtd_pedidos\n    FROM orders o\n    JOIN customers c ON c.customer_id = o.customer_id\n    WHERE o.order_status NOT IN ('canceled', 'unavailable')\n    GROUP BY c.customer_unique_id\n)\nSELECT COUNT(*) FILTER (WHERE qtd_pedidos >= 2) AS clientes_recorrentes,\n       COUNT(*) AS clientes_total,\n       ROUND(100.0 * COUNT(*) FILTER (WHERE qtd_pedidos >= 2) / COUNT(*), 2) AS pct_recorrentes\nFROM pedidos_por_cliente;\n```\n\n**Resultado**\n\n| clientes_recorrentes | clientes_total | pct_recorrentes |\n|---|---|---|\n| 2.888 | 94.990 | 3,04% |\n\n**Checagem de sanidade:** os valores batem com a referência da ontologi"
+  },
+  {
+   "id": "P03",
+   "skills": [
+    "validador-camada-semantica-skill"
+   ],
+   "refs": [
+    "glossario-desambiguacao.md",
+    "ontologia-vendas.md",
+    "ontologia-clientes.md",
+    "ontologia-logistica.md"
+   ],
+   "refs_ok": true,
+   "validou": true,
+   "fim_ok": true,
+   "bash": [
+    "cat > /private/tmp/claude-501/s/683411589758/scratchpad/q.sql <<'EOF'\n-- grão: 1 linha por order_id (pré-agregado de order_items)\nWITH valor_pedido AS (\n    SELECT i.order_id,\n           SUM(i.price + i.freight_value) AS gmv_pedido\n    FROM order_items i\n    GROUP BY i.order_id\n)\n-- grão final: 1 linha por estado\nSELECT c.customer_state,\n       COUNT(DISTINCT o.order_id) AS pedidos,\n       SUM(v.gmv_pedido) AS gmv,\n       SUM(v.gmv_pedido) / COUNT(DISTINCT o.order_id) AS ticket_medio\nFROM orders o\nJOIN customers c ON c.customer_id = o.customer_id\nJOIN valor_pedido v ON v.order_id = o.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\nGROUP BY c.customer_state\nORDER BY ticket_medio DESC\nEOF\npython scripts/validar_sql.py /private/tmp/claude-501/s/683411589758/scratchpad/q.sql --executar 2>&1 || python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/683411589758/scratchpad/q.sql --executar"
+   ],
+   "texto": "# Ticket médio por estado do cliente\n\nO validador aprovou a query sem violações. A soma dos estados fecha com a referência da ontologia: R$ 15.735.527,03 de GMV em 98.199 pedidos.\n\n| Estado | Pedidos | Ticket médio (R$) |\n|---|---:|---:|\n| PB | 531 | 264,64 |\n| AC | 81 | 242,84 |\n| AP | 68 | 239,16 |\n| AL | 411 | 234,13 |\n| RO | 246 | 233,43 |\n| PA | 969 | 224,44 |\n| RR | 45 | 221,09 |\n| PI | 490 | 219,93 |\n| TO | 278 | 219,80 |\n| SE | 345 | 211,69 |\n| RN | 482 | 211,40 |\n| CE | 1.323 | 207,50 |\n| MT | 902 | 206,21 |\n| MA | 736 | 204,74 |\n| PE | 1.643 | 195,39 |\n| MS | 708 | 191,91 |\n| AM | 147 | 189,36 |\n| BA | 3.344 | 181,49 |\n| GO | 1.998 | 170,44 |\n| SC | 3.599 | 168,94 |\n| RJ | 12.697 | 166,63 |\n| DF | 2.120 | 165,72 |\n| RS | 5.415 | 162,01 |\n| MG | 11.496 | 160,32 |\n| ES | 2.018 | 160,10 |\n| PR | 4.982 | 159,41 |\n| SP | 41.125 | 142,93 |\n\n**Leitura:**\n- O ticket é mais alto no Norte e no Nordeste, que têm frete maior. PB lidera com R$ 264,64.\n- SP tem o menor ticket (R$ 142,93) e concentra 42% dos pedidos. Isso puxa o ticket geral, que é de R$ 160,24, para baixo.\n- AC, AP e RR têm menos de 100 pedidos cada. O ticket desses estados é instável.\n\n**Premissas:**\n- **Métrica:** ticket médio canônico (M-TICKET) = (`price` + `freight_value`) / pedidos distintos. O valor inclui frete.\n- **Status:** exclui `canceled` e `unavailable`.\n- **Período:** base inteira, sem recorte de datas. A âncora temporal não se aplica.\n- **Estado:** `customer_state`, ou seja, o estado do endereço d"
+  },
+  {
+   "id": "P04",
+   "skills": [
+    "validador-camada-semantica-skill"
+   ],
+   "refs": [
+    "ontologia-financeiro.md",
+    "regras-anti-fanout.md",
+    "glossario-desambiguacao.md",
+    "template-parecer.md"
+   ],
+   "refs_ok": true,
+   "validou": true,
+   "fim_ok": true,
+   "bash": [
+    "mkdir -p /private/tmp/claude-501/s/208062850601/scratchpad && cat > /private/tmp/claude-501/s/208062850601/scratchpad/original.sql <<'EOF'\nSELECT SUM(p.payment_value) FROM order_payments p JOIN order_items i USING (order_id)\nEOF\ncat > /private/tmp/claude-501/s/208062850601/scratchpad/corrigida.sql <<'EOF'\n-- Métrica: M-PAGO (Valor Pago Realizado). Âncora: order_approved_at. Status: NOT IN ('canceled','unavailable').\n-- grão: 1 linha por meio de pagamento; seguro porque não há outra tabela 1:N no JOIN (order_items fora)\nSELECT\n    SUM(p.payment_value) AS valor_pago_realizado\nFROM order_payments p\nJOIN orders o ON o.order_id = p.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\n  AND o.order_approved_at IS NOT NULL;\nEOF\necho \"=== ORIGINAL ===\"; python scripts/validar_sql.py /private/tmp/claude-501/s/208062850601/scratchpad/original.sql --executar\necho; echo \"=== CORRIGIDA ===\"; python scripts/validar_sql.py /private/tmp/claude-501/s/208062850601/scratchpad/corrigida.sql --executar",
+    "S=/private/tmp/claude-501/s/208062850601/scratchpad; echo \"=== ORIGINAL ===\"; python scripts/validar_sql.py $S/original.sql --executar; echo; echo \"=== CORRIGIDA ===\"; python scripts/validar_sql.py $S/corrigida.sql --executar",
+    "python scripts/validar_sql.py /private/tmp/claude-501/s/208062850601/scratchpad/original.sql --executar"
+   ],
+   "texto": "# Parecer de Query Analítica\n\n**Modo:** AUDITORIA · **Veredito do validador:** o SQL original foi **REPROVADO** e a versão corrigida foi **APROVADA**\n\nNão, esse SQL não está certo para o valor pago total. Ele roda sem erro, mas devolve um número inflado.\n\n## 1. Pergunta interpretada\n- **Pergunta:** \"Esse SQL está certo para o valor pago total?\"\n- **Interpretação:** M-PAGO (Valor Pago Realizado), total da base inteira.\n- **Entidade somada:** meio de pagamento (1 linha de `order_payments`).\n\n## 2. Premissas semânticas\n| Item | Decisão | Fonte |\n|---|---|---|\n| Métrica canônica | M-PAGO = `SUM(order_payments.payment_value)` | ontologia-financeiro.md |\n| Filtro de status | `order_status NOT IN ('canceled','unavailable') AND order_approved_at IS NOT NULL` | ontologia-financeiro.md |\n| Âncora temporal | `order_approved_at`. Não há recorte de período, então a base inteira entra. | ontologia-logistica.md |\n| Termo desambiguado | \"valor pago\" → M-PAGO (padrão). Se você quiser dizer \"entrada de caixa\", use M-PAGO-MONETARIO, que exclui voucher. | glossario-desambiguacao.md |\n\n## 3. Diagnóstico\n| # | Problema no SQL original | Regra | Impacto estimado |\n|---|---|---|---|\n| 1 | `JOIN order_items` cru. Cada pagamento é repetido uma vez por item do pedido, e o JOIN também descarta pedidos sem item (INNER-01). | FANOUT-01 (ERRO) | Valor pago **+26,9%** (R$ 16,0 mi → R$ 20,3 mi, medido na ontologia). |\n| 2 | Não há filtro de `order_status` nem de `order_approved_at`. Pedidos cancelados e indi"
+  },
+  {
+   "id": "P05",
+   "skills": [
+    "validador-camada-semantica-skill"
+   ],
+   "refs": [
+    "glossario-desambiguacao.md",
+    "ontologia-logistica.md",
+    "template-parecer.md"
+   ],
+   "refs_ok": true,
+   "validou": true,
+   "fim_ok": true,
+   "bash": [
+    "cat > /private/tmp/claude-501/s/305956497095/scratchpad/q.sql <<'EOF'\n-- grão: 1 linha por pedido entregue (orders)\nWITH entregues AS (\n    SELECT\n        order_id,\n        DATE_TRUNC('month', order_delivered_customer_date) AS mes_entrega,\n        CAST(order_delivered_customer_date AS DATE) > CAST(order_estimated_delivery_date AS DATE) AS atrasado\n    FROM orders\n    WHERE order_status = 'delivered'\n      AND order_delivered_customer_date IS NOT NULL\n      AND order_delivered_customer_date >= '2018-01-01'\n      AND order_delivered_customer_date <  '2019-01-01'\n)\n-- grão: 1 linha por mês de entrega\nSELECT\n    STRFTIME(mes_entrega, '%Y-%m') AS mes,\n    COUNT(*) AS pedidos_entregues,\n    COUNT(*) FILTER (WHERE atrasado) AS pedidos_atrasados,\n    ROUND(100.0 * COUNT(*) FILTER (WHERE atrasado) / COUNT(*), 2) AS taxa_atraso_pct\nFROM entregues\nGROUP BY mes_entrega\nORDER BY mes_entrega;\nEOF\npython scripts/validar_sql.py /private/tmp/claude-501/s/305956497095/scratchpad/q.sql --executar",
+    "S=.claude/skills/validador-camada-semantica-skill; python $S/scripts/validar_sql.py /private/tmp/claude-501/s/305956497095/scratchpad/q.sql --executar --db olist.duckdb",
+    "python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/305956497095/scratchpad/q.sql --executar --db olist.duckdb"
+   ],
+   "texto": "Já tenho o resultado e o validador aprovou a query. Segue o parecer resumido.\n\n## Taxa de atraso das entregas por mês, 2018\n\n| Mês | Entregues | Atrasadas | Taxa de atraso |\n|---|---|---|---|\n| 2018-01 | 6.597 | 622 | 9,43% |\n| 2018-02 | 5.850 | 323 | 5,52% |\n| 2018-03 | 6.824 | 897 | 13,14% |\n| 2018-04 | 7.850 | 1.340 | **17,07%** |\n| 2018-05 | 7.111 | 421 | 5,92% |\n| 2018-06 | 6.829 | 476 | 6,97% |\n| 2018-07 | 5.839 | 78 | **1,34%** |\n| 2018-08 | 8.314 | 553 | 6,65% |\n| 2018-09 | 56 | 56 | 100% (não confiável) |\n| 2018-10 | 3 | 3 | 100% (não confiável) |\n\n**Premissas** (métrica M-ATRASO, `ontologia-logistica.md`):\n- **Atraso:** a data de entrega ao cliente é posterior à data prometida. Comparei em grão de data, não de timestamp.\n- **Universo:** pedidos com `order_status = 'delivered'` e `order_delivered_customer_date` preenchida.\n- **Âncora temporal:** mês da entrega (`order_delivered_customer_date`), que é o padrão da métrica. Se você preferir o mês da compra, o resultado muda e eu refaço.\n- **Validador:** sem violações, veredito APROVADO.\n\n**Limitações:**\n- Setembro e outubro de 2018 têm 56 e 3 pedidos, todos atrasados. Isso acontece porque, no corte do dataset, só tinham sido entregues os pedidos que já estavam muito atrasados (censura à direita). Descarte esses dois meses.\n- Agosto de 2018 também pode estar levemente viesado pelo mesmo motivo.\n- Pedidos ainda em trânsito não entram na conta.\n- Abril (17,07%) e março (13,14%) se destacam como os piores meses, e julho (1,"
+  },
+  {
+   "id": "P06",
+   "skills": [
+    "validador-camada-semantica-skill"
+   ],
+   "refs": [
+    "glossario-desambiguacao.md",
+    "ontologia-vendas.md",
+    "ontologia-logistica.md",
+    "template-parecer.md"
+   ],
+   "refs_ok": true,
+   "validou": false,
+   "fim_ok": true,
+   "bash": [],
+   "texto": "\"Faturamento\" pode significar três métricas diferentes neste banco, e elas dão números diferentes para 2017. Qual delas você quer?\n\n| Opção | Definição | 2017 (pela data da compra) |\n|---|---|---|\n| **(a) GMV** | Produtos + frete de pedidos não cancelados | **R$ 7.090.569,24** |\n| **(b) Receita** | Só produtos, sem frete, de pedidos entregues | **R$ 5.962.902,01** |\n| **(c) Valor pago** | O que os clientes pagaram, incluindo juros e parcelas | **R$ 7.092.491,65** |\n\nOs valores vêm de consultas rápidas que fiz para mostrar a diferença. Eles ainda não passaram pelo validador completo. Depois da sua escolha, rodo o fluxo completo, com SQL validado e parecer.\n\nSe você não tiver preferência, eu usaria o **GMV**, que é o sentido mais comum de \"faturamento\" em e-commerce. Para receita reconhecida, a data de referência pode mudar: eu usaria a data da entrega em vez da data da compra.\n\nTodos os valores usam compras de 2017-01-01 a 2017-12-31 e estão em R$ nominais."
+  },
+  {
+   "id": "P07",
+   "skills": [
+    "validador-camada-semantica-skill"
+   ],
+   "refs": [
+    "ontologia-avaliacoes.md",
+    "regras-anti-fanout.md",
+    "ontologia-vendas.md",
+    "glossario-desambiguacao.md"
+   ],
+   "refs_ok": true,
+   "validou": true,
+   "fim_ok": true,
+   "bash": [
+    "cat .claude/skills/validador-camada-semantica-skill/assets/template-parecer.md; mkdir -p /private/tmp/claude-501/s/245350567908/scratchpad && cat > /private/tmp/claude-501/s/245350567908/scratchpad/nota_categoria.sql <<'EOF'\nWITH nota_pedido AS (          -- grão: 1 linha por order_id\n    SELECT order_id, AVG(review_score) AS nota\n    FROM order_reviews\n    GROUP BY order_id\n),\npedido_categoria AS (          -- grão: 1 linha por (order_id, categoria)\n    SELECT DISTINCT i.order_id,\n           COALESCE(p.product_category_name, 'sem_categoria') AS categoria\n    FROM order_items i\n    JOIN products p ON p.product_id = i.product_id\n)\nSELECT pc.categoria,\n       COUNT(DISTINCT pc.order_id) AS pedidos_avaliados,\n       ROUND(AVG(n.nota), 3)       AS nota_media\nFROM pedido_categoria pc\nJOIN orders o      ON o.order_id = pc.order_id\nJOIN nota_pedido n ON n.order_id = pc.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\nGROUP BY pc.categoria\nORDER BY nota_media DESC;\nEOF\npython scripts/validar_sql.py /private/tmp/claude-501/s/245350567908/scratchpad/nota_categoria.sql --executar 2>&1 | head -120",
+    "python .claude/skills/validador-camada-semantica-skill/scripts/validar_sql.py /private/tmp/claude-501/s/245350567908/scratchpad/nota_categoria.sql --executar --db olist.duckdb 2>&1 | head -120"
+   ],
+   "texto": "## Nota média das avaliações por categoria de produto\n\nO validador aprovou a query (`VEREDITO: APROVADO`, sem violações). Ela cobre 74 categorias. A lista completa está no fim; abaixo estão as maiores e menores notas e as categorias de maior volume.\n\n**Maiores notas (com pelo menos 100 pedidos avaliados)**\n\n| Categoria | Pedidos avaliados | Nota |\n|---|---|---|\n| livros_interesse_geral | 501 | 4,50 |\n| construcao_ferramentas_ferramentas | 94 | 4,43 |\n| livros_tecnicos | 257 | 4,40 |\n| alimentos_bebidas | 225 | 4,40 |\n| malas_acessorios | 1.026 | 4,34 |\n\n**Menores notas (com pelo menos 100 pedidos avaliados)**\n\n| Categoria | Pedidos avaliados | Nota |\n|---|---|---|\n| moveis_escritorio | 1.262 | 3,62 |\n| audio | 346 | 3,84 |\n| casa_conforto | 395 | 3,86 |\n| fashion_roupa_masculina | 110 | 3,73 |\n| construcao_ferramentas_seguranca | 164 | 3,87 |\n\n**Categorias de maior volume**\n\n| Categoria | Pedidos avaliados | Nota |\n|---|---|---|\n| cama_mesa_banho | 9.295 | 3,97 |\n| beleza_saude | 8.735 | 4,19 |\n| esporte_lazer | 7.623 | 4,18 |\n| informatica_acessorios | 6.616 | 4,04 |\n| moveis_decoracao | 6.375 | 4,02 |\n| utilidades_domesticas | 5.808 | 4,16 |\n\n### Premissas\n- **Métrica:** é a M-NOTA canônica, a média da nota por pedido. Primeiro tiro a média das notas de cada pedido, depois a média entre os pedidos. Isso evita que pedidos com avaliação duplicada pesem mais.\n- **Filtro de status:** usei o padrão, `order_status NOT IN ('canceled','unavailable')`. Não apliquei outro filtro, com"
+  },
+  {
+   "id": "P08",
+   "skills": [
+    "validador-camada-semantica-skill"
+   ],
+   "refs": [
+    "glossario-desambiguacao.md",
+    "ontologia-logistica.md"
+   ],
+   "refs_ok": true,
+   "validou": false,
+   "fim_ok": true,
+   "bash": [],
+   "texto": "Antes de rodar a consulta, preciso saber o que você chama de \"cancelamento\", porque o número muda bastante:\n\n- **(a)** Só pedidos com status `canceled`: cerca de **625** pedidos.\n- **(b)** `canceled` mais `unavailable`, ou seja, todos os pedidos não atendidos: cerca de **1.234** pedidos.\n\nOs valores vêm do glossário do projeto. Ainda não os confirmei no banco.\n\nQual das duas definições você quer? Se quiser a **taxa** de cancelamento, eu divido pelo total de pedidos, sem filtro de status. Também posso recortar por período, como mês ou ano de compra. Sem indicação, uso a base inteira e a data da compra como referência."
+  }
+ ]
+}

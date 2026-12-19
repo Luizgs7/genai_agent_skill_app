@@ -20,10 +20,31 @@ validador-camada-semantica-skill/
 │   └── validar_sql.py               # EXPLAIN + regras estruturais via AST do DuckDB
 └── assets/
     └── template-parecer.md          # formato padronizado de entrega
+skills-concorrentes/                 # 3 skills rivais (qualidade, gráficos, schema) para testar a escolha
+.claude/skills/                      # links para as 4 skills (onde o Claude Code as descobre)
 evals/
 ├── casos/*.sql                      # 15 queries (11 com erro, 4 canônicas) com veredito esperado
 ├── run_evals.py                     # testa o validador automaticamente
-└── perguntas-teste.md               # 10 perguntas para testar o comportamento do agente
+├── perguntas-teste.md               # 10 perguntas para testar o comportamento do agente
+└── acionamento/                     # teste de acionamento: prompts.json, rodar.py, resultados/
+relatorio/                           # relatório interativo (index.html) + gerar.py
+```
+
+## Validação do acionamento (foco da atividade)
+
+22 prompts rodados no Claude Code em modo headless (Sonnet, `--setting-sources project`), com 4 skills disputando os mesmos pedidos: 8 prompts da skill de ontologia, 10 das concorrentes e 4 que não devem acionar nenhuma skill.
+
+| Teste | Resultado |
+|---|---|
+| Acionamento com a `description` detalhada (v1) | **22/22** corretos |
+| Acionamento com a `description` mínima "Valida queries SQL." (v0, ablação) | 18/22: a skill da ontologia deixou de ser acionada em 4 dos seus 8 prompts |
+| Fluxo completo dos 8 prompts da skill: referências certas abertas | **8/8** |
+| Fluxo completo: SQL validado pelo script, ou pergunta de esclarecimento nos termos ambíguos | **8/8** |
+
+```bash
+python evals/acionamento/rodar.py --variante v1      # e --variante v0, --modo completo
+python evals/acionamento/rodar.py --resumo
+python relatorio/gerar.py
 ```
 
 | Camada | O que o agente carrega | Quando |
