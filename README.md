@@ -2,6 +2,8 @@
 
 Uma **Agent Skill** que ensina um agente de IA a responder perguntas de negócio com SQL correto sobre o dataset público de e-commerce da Olist (DuckDB local), e um experimento que mede **se o agente aciona a skill certa para cada prompt**.
 
+**[▶ Abrir o relatório interativo](https://luizgs7.github.io/genai_agent_skill_app/)**
+
 **Resultado:** com a descrição detalhada, o agente escolheu a skill correta nos **22 de 22** prompts testados, entre 4 skills concorrentes. Com uma descrição de uma frase, a skill principal deixou de ser acionada em metade dos seus casos.
 
 ## Como a skill funciona
@@ -68,7 +70,7 @@ A ontologia em `references/` define o que cada linha significa, por onde é segu
 
 O validador (`validar_sql.py`) lê a árvore sintática do DuckDB e reprova esses padrões. Em 15 queries de teste, ele acertou o veredito de todas.
 
-O relatório interativo completo está em [`relatorio/index.html`](relatorio/index.html).
+Veja tudo isso de forma interativa no **[relatório](https://luizgs7.github.io/genai_agent_skill_app/)**.
 
 ## Estrutura
 
@@ -81,7 +83,7 @@ validador-camada-semantica-skill/   skill principal
 skills-concorrentes/                3 skills rivais para testar a escolha
 .claude/skills/                     links para as 4 skills
 evals/                              15 queries do validador + experimento de acionamento
-relatorio/                          relatório interativo + gerar.py
+docs/                               relatório interativo (GitHub Pages) + gerar.py
 ```
 
 ## Como rodar
@@ -99,7 +101,7 @@ python evals/acionamento/rodar.py --variante v1
 python evals/acionamento/rodar.py --variante v0
 python evals/acionamento/rodar.py --modo completo
 python evals/acionamento/rodar.py --resumo
-python relatorio/gerar.py
+python docs/gerar.py
 ```
 
 Dados: Brazilian E-Commerce Public Dataset by Olist (CC BY-NC-SA 4.0).

@@ -1,10 +1,10 @@
-"""Injeta os resultados dos testes e os metadados das skills em relatorio/index.html."""
+"""Injeta os resultados dos testes e os metadados das skills em docs/index.html."""
 import json, re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[1]
 SKILLS = RAIZ / ".claude/skills"
-html = RAIZ / "relatorio/index.html"
+html = RAIZ / "docs/index.html"
 
 dados = json.loads((RAIZ / "evals/acionamento/resultados/resumo.json").read_text())
 dados["skills"] = [
